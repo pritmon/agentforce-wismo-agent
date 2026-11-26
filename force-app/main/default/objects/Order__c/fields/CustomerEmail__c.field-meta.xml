@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CustomerEmail__c</fullName>
+    <description>Email address on the order. Must match the email supplied by the caller before any order detail is returned.</description>
+    <externalId>false</externalId>
+    <label>Customer Email</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <type>Email</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,5 @@
+# Metadata to exclude from deploy/retrieve
+**/jsconfig.json
+**/.eslintrc.json
+
+**/__tests__/**
