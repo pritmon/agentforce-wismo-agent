@@ -129,8 +129,16 @@ action, and paste the instructions and guardrails from
 
 ## Demo
 
+The agent running in Agentforce Builder — a verified order lookup answered live
+from the deployed Apex action and `Order__c` data. The reasoning trace shows it
+routing to the **Order Status** subagent, calling the **Get Order Status**
+action, and returning a result marked **GROUNDED** (answered from data, not
+hallucinated):
+
+![WISMO agent answering a verified order lookup in Agentforce Builder; the trace shows it routed to the Order Status subagent, called the Get Order Status Apex action, and returned grounded order data](docs/images/demo-agent-working.png)
+
 <!-- Replace with your 2-minute screen recording link -->
-📹 **Demo recording:** _add link here_
+📹 **Demo recording (2 min):** _add link here_
 
 Suggested script: utterances **1, 5, 7, 10, 14** from the spec — happy path, a
 delayed order, the security boundary (someone else's order), the
