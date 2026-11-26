@@ -12,21 +12,12 @@
         <viewAllRecords>true</viewAllRecords>
         <modifyAllRecords>false</modifyAllRecords>
     </objectPermissions>
-    <fieldPermissions>
-        <field>Order__c.OrderNumber__c</field>
-        <readable>true</readable>
-        <editable>false</editable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>Order__c.CustomerEmail__c</field>
-        <readable>true</readable>
-        <editable>false</editable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>Order__c.Status__c</field>
-        <readable>true</readable>
-        <editable>false</editable>
-    </fieldPermissions>
+    <!--
+      OrderNumber__c, CustomerEmail__c and Status__c are universally required
+      fields, so Salesforce always makes them readable and refuses explicit
+      field-level security for them in a permission set. They are intentionally
+      omitted here; the object-level Read grant above is enough to see them.
+    -->
     <fieldPermissions>
         <field>Order__c.ExpectedDelivery__c</field>
         <readable>true</readable>
