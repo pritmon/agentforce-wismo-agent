@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <description>Screen Flow version of the WISMO agent: collects an order number and email, calls the Get Order Status Apex action, and displays the secure, verified result. Reuses the same server-side verification as the Agentforce agent.</description>
+    <environments>Default</environments>
+    <interviewLabel>WISMO Order Lookup {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>WISMO Order Lookup</label>
+    <processType>Flow</processType>
+    <runInMode>DefaultMode</runInMode>
+
+    <actionCalls>
+        <name>Get_Order_Status</name>
+        <label>Get Order Status</label>
+        <locationX>176</locationX>
+        <locationY>254</locationY>
+        <actionName>GetOrderStatus</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Show_Result</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <inputParameters>
+            <name>orderNumber</name>
+            <value>
+                <elementReference>Order_Number_Input</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>customerEmail</name>
+            <value>
+                <elementReference>Email_Input</elementReference>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <screens>
+        <name>Enter_Details</name>
+        <label>Enter Your Details</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>false</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Get_Order_Status</targetReference>
+        </connector>
+        <fields>
+            <name>Order_Number_Input</name>
+            <dataType>String</dataType>
+            <fieldText>Order Number</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>Email_Input</name>
+            <dataType>String</dataType>
+            <fieldText>Email on the Order</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <screens>
+        <name>Show_Result</name>
+        <label>Order Status</label>
+        <locationX>176</locationX>
+        <locationY>374</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Result_Message</name>
+            <fieldText>&lt;p&gt;{!Get_Order_Status.message}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <start>
+        <locationX>176</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Enter_Details</targetReference>
+        </connector>
+    </start>
+
+    <status>Active</status>
+</Flow>

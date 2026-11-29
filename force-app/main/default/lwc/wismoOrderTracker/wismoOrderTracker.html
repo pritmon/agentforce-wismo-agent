@@ -1,0 +1,55 @@
+<template>
+    <lightning-card title="Where Is My Order?" icon-name="standard:delivery">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+
+            <lightning-input
+                label="Order Number"
+                value={orderNumber}
+                onchange={handleOrderChange}
+                placeholder="e.g. WISMO-1001">
+            </lightning-input>
+
+            <lightning-input
+                type="email"
+                label="Email on the Order"
+                value={email}
+                onchange={handleEmailChange}
+                placeholder="e.g. alex.customer@example.com">
+            </lightning-input>
+
+            <div class="slds-m-top_medium">
+                <lightning-button
+                    variant="brand"
+                    label="Track Order"
+                    onclick={handleLookup}
+                    disabled={isBusy}>
+                </lightning-button>
+            </div>
+
+            <template if:true={loading}>
+                <div class="slds-m-top_medium">
+                    <lightning-spinner alternative-text="Looking up your order..." size="small">
+                    </lightning-spinner>
+                </div>
+            </template>
+
+            <template if:true={hasResult}>
+                <div class="slds-box slds-m-top_medium">
+                    <p class="slds-text-body_regular">{result.message}</p>
+
+                    <template if:true={result.found}>
+                        <dl class="slds-list_horizontal slds-wrap slds-m-top_small">
+                            <dt class="slds-item_label slds-text-color_weak">Status</dt>
+                            <dd class="slds-item_detail">{result.status}</dd>
+                        </dl>
+                    </template>
+                </div>
+            </template>
+
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-m-top_medium">{error}</div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

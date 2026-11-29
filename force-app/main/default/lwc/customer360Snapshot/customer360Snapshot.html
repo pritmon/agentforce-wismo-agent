@@ -1,0 +1,115 @@
+<template>
+    <lightning-card title="Customer 360" icon-name="standard:client">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+
+            <lightning-input
+                label="Find a customer"
+                value={searchTerm}
+                onchange={handleSearchChange}
+                onkeyup={handleKeyUp}
+                placeholder="Account name, account number, or contact email">
+            </lightning-input>
+
+            <div class="slds-m-top_medium">
+                <lightning-button
+                    variant="brand"
+                    label="Load 360"
+                    onclick={handleLookup}
+                    disabled={loading}>
+                </lightning-button>
+            </div>
+
+            <template if:true={loading}>
+                <div class="slds-m-top_medium">
+                    <lightning-spinner alternative-text="Loading customer 360..." size="small">
+                    </lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Found: full snapshot -->
+            <template if:true={showSnapshot}>
+                <div class="slds-box slds-m-top_medium">
+                    <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                        <h2 class="slds-text-heading_small slds-truncate" title={result.accountName}>
+                            {result.accountName}
+                            <template if:true={result.accountNumber}>
+                                <span class="slds-text-body_small slds-text-color_weak">
+                                    ({result.accountNumber})
+                                </span>
+                            </template>
+                        </h2>
+                        <span class={healthBadgeClass}>{healthLabel}</span>
+                    </div>
+
+                    <dl class="slds-list_horizontal slds-wrap slds-m-top_small">
+                        <template if:true={result.segment}>
+                            <dt class="slds-item_label slds-text-color_weak slds-truncate">Segment</dt>
+                            <dd class="slds-item_detail slds-truncate">{result.segment}</dd>
+                        </template>
+                        <template if:true={lifetimeValueDisplay}>
+                            <dt class="slds-item_label slds-text-color_weak slds-truncate">Lifetime value</dt>
+                            <dd class="slds-item_detail slds-truncate">{lifetimeValueDisplay}</dd>
+                        </template>
+                        <template if:true={result.renewalDate}>
+                            <dt class="slds-item_label slds-text-color_weak slds-truncate">Renewal</dt>
+                            <dd class="slds-item_detail slds-truncate">{result.renewalDate}</dd>
+                        </template>
+                        <template if:true={result.accountOwner}>
+                            <dt class="slds-item_label slds-text-color_weak slds-truncate">Owner</dt>
+                            <dd class="slds-item_detail slds-truncate">{result.accountOwner}</dd>
+                        </template>
+                    </dl>
+
+                    <template if:true={result.primaryContactName}>
+                        <p class="slds-m-top_small slds-text-body_small">
+                            <lightning-icon icon-name="standard:contact" size="xx-small"
+                                class="slds-m-right_xx-small"></lightning-icon>
+                            {result.primaryContactName}
+                            <template if:true={result.primaryContactEmail}>
+                                &nbsp;&lt;{result.primaryContactEmail}&gt;
+                            </template>
+                        </p>
+                    </template>
+
+                    <div class="slds-grid slds-gutters slds-m-top_small">
+                        <div class="slds-col">
+                            <div class="slds-box slds-box_x-small slds-text-align_center">
+                                <div class="slds-text-heading_medium">{result.openCaseCount}</div>
+                                <div class="slds-text-body_small slds-text-color_weak">Open cases</div>
+                                <template if:true={result.highestCasePriority}>
+                                    <div class="slds-text-body_small">
+                                        Top: {result.highestCasePriority}
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="slds-col">
+                            <div class="slds-box slds-box_x-small slds-text-align_center">
+                                <div class="slds-text-heading_medium">{result.openOpportunityCount}</div>
+                                <div class="slds-text-body_small slds-text-color_weak">Open opps</div>
+                                <template if:true={openOppAmountDisplay}>
+                                    <div class="slds-text-body_small">{openOppAmountDisplay}</div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nba slds-box slds-box_x-small slds-m-top_small">
+                        <span class="slds-text-title_caps slds-text-color_weak">Next best action</span>
+                        <p class="slds-text-body_regular slds-m-top_xx-small">{result.nextBestAction}</p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Not found / disambiguation: plain message -->
+            <template if:true={showMessageOnly}>
+                <div class="slds-box slds-m-top_medium slds-text-body_regular message-preline">{result.message}</div>
+            </template>
+
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-m-top_medium">{error}</div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

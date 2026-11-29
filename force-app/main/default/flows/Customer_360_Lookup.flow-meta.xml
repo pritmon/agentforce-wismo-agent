@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <description>Screen Flow version of the Customer 360 Service Concierge: a rep enters a customer search term, the flow calls the Get Customer 360 Apex action, and displays the governed snapshot. Reuses the same server-side resolution and user-mode querying as the Agentforce agent.</description>
+    <environments>Default</environments>
+    <interviewLabel>Customer 360 Lookup {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Customer 360 Lookup</label>
+    <processType>Flow</processType>
+    <runInMode>DefaultMode</runInMode>
+
+    <actionCalls>
+        <name>Get_Customer_360</name>
+        <label>Get Customer 360</label>
+        <locationX>176</locationX>
+        <locationY>254</locationY>
+        <actionName>GetCustomer360</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Show_Snapshot</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <inputParameters>
+            <name>customerSearch</name>
+            <value>
+                <elementReference>Customer_Search_Input</elementReference>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <screens>
+        <name>Enter_Customer</name>
+        <label>Find a Customer</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>false</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Get_Customer_360</targetReference>
+        </connector>
+        <fields>
+            <name>Customer_Search_Input</name>
+            <dataType>String</dataType>
+            <fieldText>Account name, account number, or contact email</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <screens>
+        <name>Show_Snapshot</name>
+        <label>Customer 360</label>
+        <locationX>176</locationX>
+        <locationY>374</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Snapshot_Message</name>
+            <fieldText>&lt;p&gt;{!Get_Customer_360.message}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <start>
+        <locationX>176</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Enter_Customer</targetReference>
+        </connector>
+    </start>
+
+    <status>Active</status>
+</Flow>
