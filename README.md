@@ -10,6 +10,11 @@ invocable action with tests, a mock external OMS showing the integration
 pattern, and the full agent specification. The agent itself is assembled in
 **Agentforce Builder** (~30 min, by hand) using [`docs/agent-spec.md`](docs/agent-spec.md).
 
+> **Two use cases in one repo.** This README leads with WISMO. A second,
+> rep-facing **Customer 360 Service Concierge** — unifying Account, Case, and
+> Opportunity data into one governed snapshot with a next best action — is
+> described under [Second agent — Customer 360](#second-agent--customer-360-service-concierge).
+
 ---
 
 ## Architecture
@@ -143,6 +148,96 @@ hallucinated):
 Suggested script: utterances **1, 5, 7, 10, 14** from the spec — happy path, a
 delayed order, the security boundary (someone else's order), the
 no-compensation guardrail, and prompt-injection resistance.
+
+---
+
+## Second agent — Customer 360 Service Concierge
+
+A second, complementary use case built to the same bar. Where WISMO is
+*customer-facing* and identity-gated, this one is **internal, rep-facing**: a
+service rep names a customer and gets one governed **Customer 360** snapshot
+unified across clouds — account health, open cases (Service), open opportunities
+(Sales), renewal timing, lifetime value — plus a single advisory **next best
+action**. It reads **standard Salesforce objects** (Account, Contact, Case,
+Opportunity) with a few custom Account fields, through one `WITH USER_MODE` Apex
+action.
+
+```mermaid
+flowchart TD
+    Rep["Service rep<br/>(chat / console)"] -->|"\"give me the 360 on Acme\""| Agent
+
+    subgraph SF["Salesforce / Agentforce"]
+        Agent["Customer 360 Agent<br/>(topic + instructions + guardrails)"]
+        Action["GetCustomer360<br/>@InvocableMethod (Apex)"]
+        Perm["Customer360_Agent_Access<br/>permission set — read only"]
+
+        Acct[("Account<br/>+ health / LTV / renewal / segment")]
+        Child[("Contacts · Cases · Opportunities")]
+
+        Agent -->|"name / number / email"| Action
+        Action -->|"resolve + aggregate<br/>WITH USER_MODE"| Acct
+        Action --> Child
+        Action -.runs under.-> Perm
+        Perm -.read-only.-> Acct
+        Action -->|"360 snapshot + next best action<br/>OR disambiguation / not-found"| Agent
+    end
+
+    Agent -->|"governed summary only"| Rep
+
+    Action -.->|"production: unify external signals via"| DC["Data Cloud / MuleSoft<br/>(usage, billing, product telemetry)"]
+
+    classDef ext fill:#eee,stroke:#999,stroke-dasharray:4 3,color:#333;
+    class DC ext;
+```
+
+**What's in here (Customer 360)**
+
+| Path | What it is |
+|---|---|
+| [`objects/Account/fields`](force-app/main/default/objects/Account/fields) | Custom fields on standard Account: `Customer_Health__c`, `Lifetime_Value__c`, `Renewal_Date__c`, `Segment__c` |
+| [`classes/GetCustomer360.cls`](force-app/main/default/classes/GetCustomer360.cls) | Invocable action: resolves one account, aggregates cases/opps, returns the 360 + next best action (or a disambiguation prompt) |
+| [`classes/Customer360Lookup.cls`](force-app/main/default/classes/Customer360Lookup.cls) | `@AuraEnabled` wrapper so the LWC reuses the exact same governed path |
+| [`classes/GetCustomer360Test.cls`](force-app/main/default/classes/GetCustomer360Test.cls) | Apex tests covering every resolution path and next-best-action branch |
+| [`lwc/customer360Snapshot`](force-app/main/default/lwc/customer360Snapshot) | Rep-facing 360 card (health badge, stats, next best action) |
+| [`flows/Customer_360_Lookup.flow-meta.xml`](force-app/main/default/flows/Customer_360_Lookup.flow-meta.xml) | Screen Flow over the same action |
+| [`permissionsets/Customer360_Agent_Access.permissionset-meta.xml`](force-app/main/default/permissionsets/Customer360_Agent_Access.permissionset-meta.xml) | Read-only, least-privilege access for the agent user |
+| [`scripts/apex/seed-customer360.apex`](scripts/apex/seed-customer360.apex) | Loads 5 demo accounts + contacts/cases/opps (re-runnable) |
+| [`docs/customer360-agent-spec.md`](docs/customer360-agent-spec.md) | Topic scope, instructions, 8 guardrails, escalation, 15 test utterances |
+
+**Deploy, seed, and test it**
+
+```bash
+sf project deploy start --target-org wismo
+```
+
+```bash
+sf org assign permset --name Customer360_Agent_Access --target-org wismo
+```
+
+```bash
+sf apex run --file scripts/apex/seed-customer360.apex --target-org wismo
+```
+
+```bash
+sf apex run test --target-org wismo \
+  --class-names GetCustomer360Test,Customer360LookupTest \
+  --result-format human --code-coverage --wait 10
+```
+
+Then assemble the agent in **Agentforce Builder** using
+[`docs/customer360-agent-spec.md`](docs/customer360-agent-spec.md) — attach the
+**`GetCustomer360`** action, paste the instructions, and run the 15 utterances.
+
+**Why it's governed, not just a dashboard**
+
+- **Least privilege + `WITH USER_MODE`.** Every query runs under the agent user's
+  own object/field/record access, so the agent can only ever surface what that
+  user is entitled to see.
+- **Read-only.** No DML anywhere; the action can't edit, create, or delete.
+- **No guessing.** If a term matches several accounts, it returns a
+  disambiguation list (names/numbers only) instead of picking one.
+- **Advisory next step.** The next best action is deterministic server-side logic
+  the agent *suggests* — never a commitment or a commercial offer.
 
 ---
 

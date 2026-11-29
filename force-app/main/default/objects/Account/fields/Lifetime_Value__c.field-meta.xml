@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lifetime_Value__c</fullName>
+    <description>Total lifetime value of the customer relationship. Read-only context for the Customer 360 agent.</description>
+    <externalId>false</externalId>
+    <label>Lifetime Value</label>
+    <precision>16</precision>
+    <scale>2</scale>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

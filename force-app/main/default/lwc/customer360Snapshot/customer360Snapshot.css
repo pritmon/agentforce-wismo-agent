@@ -1,0 +1,26 @@
+.health-badge {
+    font-weight: 700;
+}
+
+.health-healthy {
+    background-color: #2e844a;
+    color: #ffffff;
+}
+
+.health-atrisk {
+    background-color: #fe9339;
+    color: #2b2826;
+}
+
+.health-critical {
+    background-color: #ea001e;
+    color: #ffffff;
+}
+
+.nba {
+    border-left: 3px solid #0176d3;
+}
+
+.message-preline {
+    white-space: pre-line;
+}
